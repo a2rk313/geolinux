@@ -37,9 +37,11 @@ systemctl enable podman.socket
 
 # the comps groups install mandatory+default packages: the minimal desktop without
 # the full environment extras (base-x X11 drivers, libreoffice, kde-apps, kde-media)
+# xrdb *recommends* cpp for .Xresources preprocessing; nothing in this image
+# compiles C, so keep the toolchain-sized cpp package out of both editions.
 case "${IMAGE_VARIANT:-gnome}" in
   gnome)
-    dnf5 group install -y gnome-desktop
+    dnf5 --exclude=cpp group install -y gnome-desktop
     # GNOME core apps ship as Flathub flatpaks (installed on boot by
     # geolinux-flatpak-setup.service), not RPMs — drop the comps RPM versions.
     # gnome-boxes (drags in the whole qemu/libvirt/spice stack), rygel (DLNA
@@ -57,9 +59,14 @@ case "${IMAGE_VARIANT:-gnome}" in
   kde)
     # akonadi-server + akonadi-server-mysql = PIM storage daemon + a full
     # MariaDB server; only kdepim apps need it, no place in a base image.
+    # phonon-qt6-backend-vlc + vlc-plugin-gstreamer = VLC plus the Phonon
+    # stack; no installed app plays media through Phonon (kaffeine, kasts,
+    # kalarm and okular are not installed), so drop them too.
     # Exclude at install time: nothing kept needs them, and it avoids pulling
-    # MariaDB/pyside6/Qt3D only to delete them again.
+    # MariaDB/pyside6/Qt3D and VLC only to delete them again.
     dnf5 --exclude=akonadi-server --exclude=akonadi-server-mysql \
+      --exclude=phonon-qt6-backend-vlc --exclude=vlc-plugin-gstreamer \
+      --exclude=cpp \
       group install -y kde-desktop
     # KDE apps ship as Flathub flatpaks (installed on boot by
     # geolinux-flatpak-setup.service), not RPMs — drop the comps RPM versions.

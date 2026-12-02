@@ -32,10 +32,12 @@ if rpm -q gdm >/dev/null 2>&1; then
     org.gnome.Weather
   )
 elif rpm -q plasma-login-manager >/dev/null 2>&1; then
+  # Haruna is the video player: the image excludes the VLC/Phonon RPM stack
   APPS+=(
     org.kde.ark
     org.kde.dolphin
     org.kde.filelight
+    org.kde.haruna
     org.kde.kcharselect
     org.kde.kfind
     org.kde.kwrite
