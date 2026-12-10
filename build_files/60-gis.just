@@ -271,9 +271,8 @@ install-jupyter:
     gis_brew
     brew install python
     VENV_DIR="${HOME}/.local/share/geolinux/jupyter-env"
-    python3 -m venv "$VENV_DIR"
-    "$VENV_DIR/bin/pip" install --upgrade pip
-    gis_pip_install "$VENV_DIR" \
+    uv venv --allow-existing --python "$(command -v python3)" "$VENV_DIR"
+    gis_uv_install "$VENV_DIR" \
         jupyterlab ipywidgets ipyleaflet \
         folium mapclassify contextily \
         geopandas rasterio xarray \
@@ -312,8 +311,7 @@ install-gpu-ml:
     echo ""
 
     VENV_DIR="${HOME}/.local/share/geolinux/geoai-env"
-    python3 -m venv "$VENV_DIR"
-    "$VENV_DIR/bin/pip" install --upgrade pip
+    uv venv --allow-existing --python "$(command -v python3)" "$VENV_DIR"
 
     case "$backend_sel" in
         1)
@@ -338,7 +336,7 @@ install-gpu-ml:
                 esac
             fi
             echo "Installing PyTorch with ${CUDA_TAG}..."
-            gis_pip_install "$VENV_DIR" torch torchvision torchaudio \
+            gis_uv_install "$VENV_DIR" torch torchvision torchaudio \
                 --index-url "https://download.pytorch.org/whl/${CUDA_TAG}"
             ;;
         2)
@@ -365,9 +363,9 @@ install-gpu-ml:
     read -rp "Package set [1-2, default: 2]: " pkg_sel
     pkg_sel="${pkg_sel:-2}"
 
-    gis_pip_install "$VENV_DIR" torchgeo
+    gis_uv_install "$VENV_DIR" torchgeo
     if [[ "$pkg_sel" == "2" ]]; then
-        gis_pip_install "$VENV_DIR" segmentation-models-pytorch lightning wandb
+        gis_uv_install "$VENV_DIR" segmentation-models-pytorch lightning wandb
     fi
 
     if ! grep -q "geoai-env" "${HOME}/.bashrc"; then
@@ -398,9 +396,8 @@ install-fieldwork:
     gis_brew
     brew install gpsbabel python
     VENV_DIR="${HOME}/.local/share/geolinux/fieldwork-env"
-    python3 -m venv "$VENV_DIR"
-    "$VENV_DIR/bin/pip" install --upgrade pip
-    gis_pip_install "$VENV_DIR" mergin-client gpxpy gpx-converter
+    uv venv --allow-existing --python "$(command -v python3)" "$VENV_DIR"
+    gis_uv_install "$VENV_DIR" mergin-client gpxpy gpx-converter
 
     read -rp "Install QField desktop companion (AppImage)? [Y/n] " qfield
     if [[ ! "$qfield" =~ ^[Nn]$ ]]; then
@@ -558,10 +555,9 @@ update-all:
     for venv in jupyter-env fieldwork-env geoai-env; do
         VENV="${HOME}/.local/share/geolinux/${venv}"
         if [ -d "$VENV" ]; then
-            "$VENV/bin/pip" install --upgrade pip -q
-            "$VENV/bin/pip" list --outdated 2>/dev/null \
+            uv pip list --python "$VENV" --outdated 2>/dev/null \
                 | awk 'NR>2{print $1}' \
-                | xargs -r "$VENV/bin/pip" install --upgrade -q || true
+                | xargs -r uv pip install --python "$VENV" --upgrade -q || true
         fi
     done
     echo ""
