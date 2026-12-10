@@ -9,6 +9,19 @@ gis_mark() {
   date -I > "${gis_state_dir}/$1.installed"
 }
 
+# PyPI responses intermittently come back empty or truncated on some networks;
+# pip then reports it as "Could not find a version that satisfies the
+# requirement X (from versions: none)" for that one package. Retry once without
+# pip's HTTP cache so the truncated index page cannot be reused.
+gis_pip_install() {
+  local venv=$1
+  shift
+  "${venv}/bin/pip" install "$@" || {
+    echo "pip install failed; retrying without the pip HTTP cache" >&2
+    "${venv}/bin/pip" install --no-cache-dir "$@"
+  }
+}
+
 # Put Homebrew on PATH, installing it to /home/linuxbrew on first use.
 gis_brew() {
   if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then

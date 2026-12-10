@@ -273,7 +273,7 @@ install-jupyter:
     VENV_DIR="${HOME}/.local/share/geolinux/jupyter-env"
     python3 -m venv "$VENV_DIR"
     "$VENV_DIR/bin/pip" install --upgrade pip
-    "$VENV_DIR/bin/pip" install \
+    gis_pip_install "$VENV_DIR" \
         jupyterlab ipywidgets ipyleaflet \
         folium mapclassify contextily \
         geopandas rasterio xarray \
@@ -338,17 +338,17 @@ install-gpu-ml:
                 esac
             fi
             echo "Installing PyTorch with ${CUDA_TAG}..."
-            "$VENV_DIR/bin/pip" install torch torchvision torchaudio \
+            gis_pip_install "$VENV_DIR" torch torchvision torchaudio \
                 --index-url "https://download.pytorch.org/whl/${CUDA_TAG}"
             ;;
         2)
             echo "Installing PyTorch for Intel XPU..."
-            "$VENV_DIR/bin/pip" install torch torchvision torchaudio \
+            gis_pip_install "$VENV_DIR" torch torchvision torchaudio \
                 --index-url "https://download.pytorch.org/whl/xpu"
             ;;
         3)
             echo "Installing PyTorch CPU-only..."
-            "$VENV_DIR/bin/pip" install torch torchvision torchaudio \
+            gis_pip_install "$VENV_DIR" torch torchvision torchaudio \
                 --index-url "https://download.pytorch.org/whl/cpu"
             ;;
         *)
@@ -365,9 +365,9 @@ install-gpu-ml:
     read -rp "Package set [1-2, default: 2]: " pkg_sel
     pkg_sel="${pkg_sel:-2}"
 
-    "$VENV_DIR/bin/pip" install torchgeo
+    gis_pip_install "$VENV_DIR" torchgeo
     if [[ "$pkg_sel" == "2" ]]; then
-        "$VENV_DIR/bin/pip" install segmentation-models-pytorch lightning wandb
+        gis_pip_install "$VENV_DIR" segmentation-models-pytorch lightning wandb
     fi
 
     if ! grep -q "geoai-env" "${HOME}/.bashrc"; then
@@ -400,7 +400,7 @@ install-fieldwork:
     VENV_DIR="${HOME}/.local/share/geolinux/fieldwork-env"
     python3 -m venv "$VENV_DIR"
     "$VENV_DIR/bin/pip" install --upgrade pip
-    "$VENV_DIR/bin/pip" install mergin-client gpxpy gpx-converter
+    gis_pip_install "$VENV_DIR" mergin-client gpxpy gpx-converter
 
     read -rp "Install QField desktop companion (AppImage)? [Y/n] " qfield
     if [[ ! "$qfield" =~ ^[Nn]$ ]]; then
